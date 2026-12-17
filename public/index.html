@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitGuard — a safe pocket wallet on Stellar</title>
+<style>
+  :root { color-scheme: light dark; --accent: #6c4cf1; --ok: #1a9e54; --bad: #d33; --warn: #e08a00; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0 auto; max-width: 960px; padding: 32px 16px 72px; line-height: 1.55; }
+  h1 { font-size: 2.2rem; margin: 0 0 4px; letter-spacing: -.02em; }
+  .tagline { opacity: .85; margin: 0 0 8px; font-size: 1.08rem; max-width: 44rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .badge { border: 1px solid #8886; border-radius: 999px; padding: 3px 12px; font-size: .85rem; }
+  section { border: 1px solid #8884; border-radius: 14px; padding: 18px 22px; margin: 18px 0; }
+  h2 { margin-top: 0; font-size: 1.25rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { border: 1px solid #8884; border-radius: 12px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 8px; }
+  .big { font-size: 1.7rem; font-weight: 750; letter-spacing: -.01em; }
+  .muted { opacity: .75; font-size: .92rem; }
+  .bar { height: 8px; border-radius: 999px; background: #8883; overflow: hidden; margin: 8px 0 4px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 999px; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #8883; vertical-align: top; }
+  label { display: block; margin: 10px 0 2px; font-size: .9em; opacity: .85; }
+  input, select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #8886; font: inherit; background: transparent; color: inherit; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; cursor: pointer; margin-top: 14px; }
+  .decision { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  .allow, .owner_approved { color: var(--ok); }
+  .deny, .kill_switch_on { color: var(--bad); }
+  .needs_approval { color: var(--warn); }
+  code { word-break: break-all; font-size: .85em; }
+  li { margin: 8px 0; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: .82rem; border: 1px solid currentColor; }
+</style>
+</head>
+<body>
+<h1>🛰️ OrbitGuard</h1>
+<p class="tagline"><strong>A safe pocket wallet on Stellar — for your kid, your team, or your AI agent.</strong>
+The owner sets the rules; Stellar multisig enforces them. The spender's key alone can never move money,
+and every AI agent (Claude, Grok, ChatGPT, Muse) asks the same guard through MCP.</p>
+<div class="badges">
+  <span class="badge">Stellar testnet</span>
+  <span class="badge">XLM + USDC</span>
+  <span class="badge">Native multisig</span>
+  <span class="badge">MCP stdio + remote HTTP</span>
+  <span class="badge">No secrets in this page</span>
+</div>
+
+<section>
+  <h2>Live pocket</h2>
+  <p id="pocket-line" class="muted">Loading guard status… (run <code>npm run demo</code> to create the pocket)</p>
+  <div class="grid" id="asset-cards"></div>
+  <p id="pending-line" class="muted"></p>
+</section>
+
+<section>
+  <h2>How enforcement works</h2>
+  <div class="grid">
+    <div class="card"><h3>Owner key · weight 3</h3><p class="muted">Can do everything alone. The owner stays sovereign.</p></div>
+    <div class="card"><h3>Agent / child key · weight 1</h3><p class="muted">Alone, reaches nothing. A leaked or manipulated agent cannot spend.</p></div>
+    <div class="card"><h3>Guard key · weight 1</h3><p class="muted">Co-signs only when the rules pass: per-asset limits, allowlist, approval, kill switch.</p></div>
+  </div>
+  <p class="muted">Payment threshold is 2 (agent + guard, or owner). Changing the rules needs weight 3,
+  so agent + guard can never rewrite them. Daily spend is reconciled from the ledger itself,
+  so restarting the guard does not reset today's budget. Pending approvals expire after 24 hours.</p>
+</section>
+
+<section>
+  <h2>Decision history</h2>
+  <p class="muted">Every guard decision — allowed, denied, queued for approval — newest first.</p>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>When (UTC)</th><th>Decision</th><th>Amount</th><th>Reason</th><th>Proof</th></tr></thead>
+    <tbody id="decisions"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Try the guard</h2>
+  <p class="muted">Runs the real policy engine. Nothing is sent on-chain.</p>
+  <label>Asset
+    <select id="asset"><option>XLM</option><option>USDC</option></select>
+  </label>
+  <label>Per-transaction limit<input id="perTx" value="10"></label>
+  <label>Daily limit<input id="daily" value="25"></label>
+  <label>Owner approval above<input id="approval" value="8"></label>
+  <label>Already spent today<input id="spent" value="0"></label>
+  <label>Payment amount<input id="amount" value="5"></label>
+  <label>Destination
+    <select id="dest">
+      <option value="allowlisted">Allowlisted recipient</option>
+      <option value="stranger">Stranger (not on allowlist)</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="kill" style="width:auto"> Kill switch on</label>
+  <button id="check">Ask the guard</button>
+  <p id="result" aria-live="polite"></p>
+</section>
+
+<section>
+  <h2>Testnet proof</h2>
+  <p id="proof-status" class="muted">Loading proof.json…</p>
+  <ol id="proof-steps"></ol>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ALLOWLISTED = "GALLOWEDDESTINATIONAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+
+async function loadStatus() {
+  const res = await fetch("/api/status");
+  if (!res.ok) { $("pocket-line").textContent = "No demo pocket yet — run npm run demo first."; return; }
+  const { policy, pending, decisions } = await res.json();
+  $("pocket-line").innerHTML =
+    `Pocket <code>${esc(policy.pocket)}</code> — ` +
+    `<a href="${esc(policy.pocketExplorer)}" target="_blank" rel="noreferrer">view on Stellar Expert (testnet)</a>` +
+    (policy.killSwitch ? ' · <span class="pill deny">kill switch ON</span>' : ' · <span class="pill allow">kill switch off</span>');
+  $("asset-cards").innerHTML = Object.entries(policy.assets).map(([code, a]) => {
+    const pct = Math.min(100, (Number(a.spentToday) / Number(a.dailyLimit)) * 100 || 0);
+    return `<div class="card"><h3>${esc(code)} <span class="muted">${esc(a.label)}</span></h3>
+      <div class="big">${esc(a.remainingToday)} ${esc(code)} <span class="muted" style="font-size:.95rem">left today</span></div>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <p class="muted">Spent today ${esc(a.spentToday)} of ${esc(a.dailyLimit)} · per-transaction max ${esc(a.perTxLimit)} ·
+      owner approval above ${esc(a.approvalAbove)}${a.issuer ? `<br>Issuer <code>${esc(a.issuer)}</code>` : ""}</p></div>`;
+  }).join("");
+  $("pending-line").textContent = pending.length
+    ? `${pending.length} payment(s) waiting for owner approval (expire after ${policy.approvalTtlHours}h).`
+    : "No payments waiting for owner approval.";
+  $("decisions").innerHTML = decisions.length ? decisions.map((d) => `<tr>
+      <td>${esc((d.at ?? "").replace("T", " ").slice(0, 19))}</td>
+      <td><span class="decision ${esc(d.decision)}">${esc(d.decision.replaceAll("_", " "))}</span></td>
+      <td>${d.amount ? `${esc(d.amount)} ${esc(d.asset)}` : "—"}</td>
+      <td>${esc((d.reasons ?? []).join(" "))}</td>
+      <td>${d.explorer ? `<a href="${esc(d.explorer)}" target="_blank" rel="noreferrer">tx ${esc(d.txHash.slice(0, 10))}…</a>` : "—"}</td>
+    </tr>`).join("")
+    : '<tr><td colspan="5" class="muted">No decisions yet — ask the guard via MCP or the simulator below.</td></tr>';
+}
+
+$("check").addEventListener("click", async () => {
+  const spent = $("spent").value.trim();
+  const body = {
+    asset: $("asset").value,
+    perTxLimit: $("perTx").value,
+    dailyLimit: $("daily").value,
+    approvalAbove: $("approval").value,
+    amount: $("amount").value,
+    destination: $("dest").value === "allowlisted" ? ALLOWLISTED : "GSTRANGER",
+    allowlist: [ALLOWLISTED],
+    killSwitch: $("kill").checked,
+    history: spent && spent !== "0" ? [{ amount: spent, at: new Date().toISOString() }] : [],
+  };
+  const res = await fetch("/api/evaluate", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  $("result").innerHTML = data.error
+    ? "Error: " + esc(data.error)
+    : `<span class="decision ${esc(data.decision)}">${esc(data.decision.replace("_", " "))}</span> — ${esc(data.reasons.join(" "))}`;
+});
+
+async function loadProof() {
+  const res = await fetch("/api/proof");
+  if (!res.ok) { $("proof-status").textContent = "No proof yet — run npm run demo first."; return; }
+  const proof = await res.json();
+  $("proof-status").innerHTML =
+    `Generated ${esc(proof.generatedAt)} on ${esc(proof.network)}. Every success below is a real testnet transaction; ` +
+    `every rejection was refused by the guard, and agent-only signatures were rejected by the network itself.`;
+  $("proof-steps").innerHTML = proof.steps.map((s) => {
+    const link = s.explorer
+      ? ` — <a href="${esc(s.explorer)}" target="_blank" rel="noreferrer">tx ${esc(s.txHash.slice(0, 12))}…</a>`
+      : s.txHash ? ` — attempted tx <code>${esc(s.txHash.slice(0, 12))}…</code> rejected`
+      : "";
+    return `<li>${esc(s.label)}: <strong>${esc(s.onChain)}</strong>${link}</li>`;
+  }).join("");
+}
+
+loadStatus();
+loadProof();
+</script>
+</body>
+</html>

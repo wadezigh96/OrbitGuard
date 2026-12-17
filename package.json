@@ -1,0 +1,27 @@
+{
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "zod": "4.6.7"
+  },
+  "description": "A safe pocket wallet on Stellar for people and AI agents: spending limits, allowlists, owner approval, and a kill switch, enforced by native multisig.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "name": "orbitguard",
+  "private": true,
+  "scripts": {
+    "demo": "node scripts/demo-testnet.js",
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "mcp": "node src/mcp-server.js",
+    "test:mcp": "node scripts/mcp-check.js",
+    "mcp:remote": "node src/mcp-remote.js",
+    "test:mcp-remote": "node scripts/mcp-remote-check.js"
+  },
+  "type": "module",
+  "version": "0.2.0",
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}

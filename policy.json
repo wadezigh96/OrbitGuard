@@ -1,0 +1,19 @@
+{
+  "assets": {
+    "XLM": {
+      "perTxLimit": "10",
+      "dailyLimit": "25",
+      "approvalAbove": "8"
+    },
+    "USDC": {
+      "perTxLimit": "20",
+      "dailyLimit": "50",
+      "approvalAbove": "15"
+    }
+  },
+  "allowlist": [
+    "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK"
+  ],
+  "killSwitch": false,
+  "approvalTtlHours": 24
+}

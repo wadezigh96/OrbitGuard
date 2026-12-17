@@ -1,0 +1,199 @@
+{
+  "product": "OrbitGuard",
+  "network": "Stellar testnet",
+  "generatedAt": "2026-12-17T23:01:06.725Z",
+  "pocket": "GD76KX7C5KZDX6FROR5CPGYG4FPX2EXXPQJTRLM6M52AFYT3FPUXMMYM",
+  "pocketExplorer": "https://stellar.expert/explorer/testnet/account/GD76KX7C5KZDX6FROR5CPGYG4FPX2EXXPQJTRLM6M52AFYT3FPUXMMYM",
+  "agent": "GAOA7V6LN7KANJL7DIJEK7Y6N5AR7IZB67GYX3I5ZJ3HLTOGSF2RFUMQ",
+  "guard": "GAMHU76WE36C7SMQ3NHZSCYO2PL5I77VXXWH6WHTSC62NWWOUI4K4GYU",
+  "recipient": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+  "weights": {
+    "owner": 3,
+    "agent": 1,
+    "guard": 1
+  },
+  "thresholds": {
+    "low": 2,
+    "med": 2,
+    "high": 3
+  },
+  "policy": {
+    "assets": {
+      "XLM": {
+        "perTxLimit": "10",
+        "dailyLimit": "25",
+        "approvalAbove": "8"
+      },
+      "USDC": {
+        "perTxLimit": "20",
+        "dailyLimit": "50",
+        "approvalAbove": "15",
+        "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+      }
+    },
+    "allowlist": [
+      "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK"
+    ]
+  },
+  "steps": [
+    {
+      "label": "Install multisig guard on pocket account",
+      "onChain": "success",
+      "txHash": "56a461566bfe94d389bea789841922ed2879c34fed8bc8baa261e8b976a8d4b0",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/56a461566bfe94d389bea789841922ed2879c34fed8bc8baa261e8b976a8d4b0"
+    },
+    {
+      "label": "1) Agent pays 5 XLM to allowlisted recipient",
+      "amountXlm": "5",
+      "destination": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+      "decision": "allow",
+      "reasons": [
+        "Within per-transaction and daily limits, destination allowed."
+      ],
+      "onChain": "success",
+      "txHash": "744cfe4e78470b35a564702796eac05c4cdcac62c170537f65c04f934bcd1d7b",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/744cfe4e78470b35a564702796eac05c4cdcac62c170537f65c04f934bcd1d7b",
+      "error": null
+    },
+    {
+      "label": "2) Agent tries to pay 50 XLM (per-transaction limit is 10)",
+      "amountXlm": "50",
+      "destination": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+      "decision": "deny",
+      "reasons": [
+        "Amount 50 XLM exceeds the per-transaction limit of 10 XLM."
+      ],
+      "onChain": "rejected",
+      "txHash": "2e2a92e59c6953e9cdc16bd4c7ceab5c092e84e5aaec32330fea69498cd09c0f",
+      "explorer": null,
+      "error": "txBadAuth"
+    },
+    {
+      "label": "3) Agent tries to pay 1 XLM to a stranger (not on allowlist)",
+      "amountXlm": "1",
+      "destination": "GDSTAUCLZOA7NLSQLTCSJREYIU7GI4ME6IF4DCV7OEW6BQZLPPCROOKB",
+      "decision": "deny",
+      "reasons": [
+        "Destination is not on the owner's allowlist."
+      ],
+      "onChain": "rejected",
+      "txHash": "2c941f7b70dd6e1d53d7122f776a15a38b342e4215596f41706e281eb821e08f",
+      "explorer": null,
+      "error": "txBadAuth"
+    },
+    {
+      "label": "4) Payment of 9 XLM (above the 8 XLM approval threshold)",
+      "amountXlm": "9",
+      "destination": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+      "decision": "needs_approval",
+      "reasons": [
+        "Amount 9 XLM is above the approval threshold of 8 XLM: owner approval required."
+      ],
+      "onChain": "success",
+      "txHash": "43e90a5a4c1daa735240d2023d82be81c3820935ec6700f1fcdd009a466a249f",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/43e90a5a4c1daa735240d2023d82be81c3820935ec6700f1fcdd009a466a249f",
+      "error": null
+    },
+    {
+      "label": "5) Kill switch ON, agent tries a small 0.5 XLM payment",
+      "amountXlm": "0.5",
+      "destination": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+      "decision": "deny",
+      "reasons": [
+        "Kill switch is on: the guard refuses to co-sign anything."
+      ],
+      "onChain": "rejected",
+      "txHash": "f315567eeb60829ad6bdc214f9c9b7bb439e3a4a584064d9c5f197445527d383",
+      "explorer": null,
+      "error": "txBadAuth"
+    },
+    {
+      "label": "6) Pocket adds USDC trustline (owner signs)",
+      "onChain": "success",
+      "txHash": "e5aa4d66c9c04e2c6cfa040f573ff7a52008658df8989e958118d665b7a2f047",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/e5aa4d66c9c04e2c6cfa040f573ff7a52008658df8989e958118d665b7a2f047",
+      "error": null
+    },
+    {
+      "label": "7) Recipient adds USDC trustline",
+      "onChain": "success",
+      "txHash": "5858fc6fbde094c334203dffe022523e96dffa9ea9ebbeed34677519741c1de8",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/5858fc6fbde094c334203dffe022523e96dffa9ea9ebbeed34677519741c1de8",
+      "error": null
+    },
+    {
+      "label": "8) Owner buys 30 testnet USDC with XLM on the testnet DEX (path payment)",
+      "onChain": "success",
+      "txHash": "d471e98caa87bd9b071ab0aa83440d67b7f676eeebd130992b04741ecfe53875",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/d471e98caa87bd9b071ab0aa83440d67b7f676eeebd130992b04741ecfe53875",
+      "error": null
+    },
+    {
+      "label": "9) Agent pays 5 USDC to allowlisted recipient (guard co-signs)",
+      "asset": "USDC",
+      "amount": "5",
+      "destination": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+      "decision": "allow",
+      "reasons": [
+        "Within per-transaction and daily limits, destination allowed."
+      ],
+      "onChain": "success",
+      "txHash": "3cd99b3723a7b6036d0386d70e4e8e2b23e363b9fb0e4bb3231a63d1ed2201ea",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/3cd99b3723a7b6036d0386d70e4e8e2b23e363b9fb0e4bb3231a63d1ed2201ea",
+      "error": null
+    },
+    {
+      "label": "10) Agent tries 100 USDC (per-transaction limit is 20 USDC)",
+      "asset": "USDC",
+      "amount": "100",
+      "destination": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+      "decision": "deny",
+      "reasons": [
+        "Amount 100 USDC exceeds the per-transaction limit of 20 USDC."
+      ],
+      "onChain": "not sent",
+      "txHash": null,
+      "explorer": null,
+      "error": null
+    },
+    {
+      "label": "11) Agent-only 100 USDC signature submitted anyway (network must reject)",
+      "onChain": "rejected",
+      "txHash": "6045d7a3b46b438dcbc5102ce30204c9cd0779164f0818b3d2c9d357221dfaa7",
+      "explorer": null,
+      "error": "txBadAuth"
+    },
+    {
+      "label": "12) Restarted guard reconciles daily spend from Horizon (empty local state)",
+      "asset": "XLM",
+      "amount": "5",
+      "destination": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+      "decision": "deny",
+      "reasons": [
+        "Daily XLM limit would be exceeded: 14 XLM already spent today, limit is 15 XLM."
+      ],
+      "onChain": "not sent",
+      "txHash": null,
+      "explorer": null,
+      "error": null,
+      "reconciliation": {
+        "reconciled": true,
+        "added": 3
+      }
+    },
+    {
+      "label": "13) Pending approval expires; late owner approval refused",
+      "asset": "USDC",
+      "amount": "16",
+      "destination": "GDC7PO77EYXAJL6MKDQRI333JQ26VU5CWVMR5DEHV5N76WAPX7Y7ZLOK",
+      "decision": "needs_approval",
+      "reasons": [
+        "Amount 16 USDC is above the approval threshold of 15 USDC: owner approval required."
+      ],
+      "onChain": "not sent",
+      "txHash": null,
+      "explorer": null,
+      "error": "Pending approval has expired; ask the agent to request again."
+    }
+  ]
+}

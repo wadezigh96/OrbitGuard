@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- OrbitGuard demo video v2 — animated scene timeline (GSAP principles).
+     Shipped MP4 rendered frame-by-frame by render_v2.py applying this
+     timeline: one label per scene, staggered entrances, back/power2 easing,
+     0.35s crossfade overlaps, continuous living background.
+     Design (ui-ux-pro-max + design/brand/banner-design): Trust & Authority
+     pushed bolder — deep-space navy #070B1A, gold trust #F59E0B, violet
+     #8B5CF6, cyan #22D3EE, glass cards, aurora glows, twinkling stars,
+     rising orbit dust, rotating orbit rings around the shield logo.
+     Scene 3: Anatomy isometric blocks (Agent/Guard/Stellar, four-tone
+     shading, base plate, screws) with animated coin flow and gate bars.
+     Method: Finn reference-frame-first — key frames inspected before render.
+     No paid generators, no Blender. -->
+<html lang="en"><head><meta charset="utf-8"><title>OrbitGuard demo scenes v2</title>
+<style>body{background:#070B1A;color:#F8FAFC;font-family:system-ui,sans-serif}
+.scene{position:absolute;inset:0;padding:64px;opacity:0}h1{font-size:56px}
+.kicker{color:#FBBF24;font-weight:700;letter-spacing:.08em}</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script></head>
+<body>
+<section class="scene" id="s1"><p class="kicker">THE PROBLEM</p>
+<h1>Your agent can spend on its own.</h1>
+<!-- spender chips pop in stagger; wallet balance counts down while coins
+     arc out; "Who stops them?" slams in with shake. --></section>
+<section class="scene" id="s2"><p class="kicker">ORBITGUARD</p>
+<h1>A safe pocket wallet on Stellar.</h1>
+<!-- shield logo, 3 rotating orbit rings + satellites; feature cards stagger;
+     XLM/USDC limit counters count up. --></section>
+<section class="scene" id="s3"><p class="kicker">HOW IT WORKS</p>
+<h1>Stellar multisig enforces it.</h1>
+<!-- isometric Agent -> Guard -> Stellar; coin trail, gate bars lift;
+     "1 + 1 = 2 · agent alone can never pay". --></section>
+<section class="scene" id="s4"><p class="kicker">REAL TESTNET PROOF · XLM</p>
+<h1>Paid inside the rules. Denied outside them.</h1>
+<!-- tx cards slide in; PAID/DENIED stamps slam; tx 744cfe4e, txBadAuth. --></section>
+<section class="scene" id="s5"><p class="kicker">REAL TESTNET PROOF · USDC</p>
+<h1>Stablecoins too. Budgets that can't reset.</h1>
+<!-- 5 USDC PAID tx 3cd99b37, 100 USDC DENIED; ledger bar + restart arrow. --></section>
+<section class="scene" id="s6"><p class="kicker">MCP</p>
+<h1>Every agent asks the same guard.</h1>
+<!-- Claude/Grok/ChatGPT/Muse pulsing links, packets to central guard. --></section>
+<section class="scene" id="s7"><h1>OrbitGuard</h1>
+<p>For families, small teams, and AI agent owners.</p>
+<!-- big orbit logo, audience chips, LIVE ON STELLAR TESTNET pill. --></section>
+<script>
+const tl = gsap.timeline({defaults:{duration:.7, ease:"power2.out"}});
+["s1","s2","s3","s4","s5","s6","s7"].forEach((id)=>{
+  tl.addLabel(id)
+    .fromTo("#"+id,{autoAlpha:0,y:36,scale:.985},{autoAlpha:1,y:0,scale:1},id)
+    .to("#"+id,{autoAlpha:0,duration:.35,ease:"power2.inOut"},"+=9");
+});
+</script></body></html>
