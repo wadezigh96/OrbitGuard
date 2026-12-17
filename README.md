@@ -240,3 +240,7 @@ Built with `@stellar/stellar-sdk` 17.5.0 and the official
 [multisig](https://developers.stellar.org/docs/learn/fundamentals/transactions/signatures-multisig),
 [networks & Friendbot](https://developers.stellar.org/docs/networks),
 [x402 / testnet USDC](https://developers.stellar.org/docs/build/agentic-payments/x402).
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE).
