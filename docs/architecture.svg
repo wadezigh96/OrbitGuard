@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-label="OrbitGuard architecture: agent asks guard, guard checks policy and ledger, agent plus guard signatures pay on Stellar">
+  <rect width="960" height="340" rx="18" fill="#0f172a"/>
+  <text x="480" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#f8fafc">OrbitGuard — the network enforces the rules</text>
+  <g font-family="system-ui,sans-serif" text-anchor="middle">
+    <rect x="40" y="110" width="180" height="120" rx="14" fill="#1e293b" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="130" y="150" font-size="19" font-weight="700" fill="#f8fafc">Agent / child</text>
+    <text x="130" y="178" font-size="15" fill="#cbd5e1">key weight 1</text>
+    <text x="130" y="202" font-size="15" fill="#f59e0b">alone: cannot pay</text>
+    <rect x="390" y="90" width="200" height="160" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+    <text x="490" y="128" font-size="20" font-weight="700" fill="#f8fafc">Guard</text>
+    <text x="490" y="154" font-size="14" fill="#cbd5e1">per-asset limits · allowlist</text>
+    <text x="490" y="176" font-size="14" fill="#cbd5e1">approval · kill switch</text>
+    <text x="490" y="198" font-size="14" fill="#cbd5e1">ledger reconciliation</text>
+    <text x="490" y="224" font-size="15" fill="#f59e0b">key weight 1 · co-signs only if rules pass</text>
+    <rect x="740" y="110" width="180" height="120" rx="14" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+    <text x="830" y="150" font-size="19" font-weight="700" fill="#f8fafc">Stellar pocket</text>
+    <text x="830" y="178" font-size="15" fill="#cbd5e1">payment threshold 2</text>
+    <text x="830" y="202" font-size="15" fill="#22c55e">agent + guard = paid</text>
+    <rect x="390" y="272" width="200" height="46" rx="12" fill="#111827" stroke="#64748b"/>
+    <text x="490" y="300" font-size="15" fill="#e2e8f0">Owner weight 3 · sovereign</text>
+  </g>
+  <g stroke="#f8fafc" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M225 170 H380"/><path d="M595 170 H730"/>
+  </g>
+  <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#f8fafc"/></marker></defs>
+  <text x="302" y="152" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#cbd5e1">MCP request</text>
+  <text x="662" y="152" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#cbd5e1">1 + 1 = 2</text>
+</svg>

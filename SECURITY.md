@@ -42,7 +42,9 @@ an on-chain proof.
    issuer that disagrees with the registry is rejected, so a
    look-alike token cannot be substituted to bypass limits.
 4. **Daily-limit reconciliation from the ledger**: before every
-   payment decision, today's outgoing payments are read from Horizon
+   payment decision, today's outgoing payments and path payments
+   (strict-send/strict-receive, counted by source asset/amount) are
+   read from Horizon
    (fixed official testnet URL; pagination links are only followed on
    that host) and merged into history, deduplicated by transaction.
    Restarting the guard or deleting its state file does not reset the
@@ -60,8 +62,12 @@ an on-chain proof.
    to start without `ORBITGUARD_REMOTE_TOKEN`; every request must
    present it as a Bearer token (constant-time comparison). The
    remote token is not the owner token and cannot approve payments.
-   Binds to 127.0.0.1 by default; request bodies are size-capped;
-   only `POST /mcp` is served. Public exposure requires the operator
+   Binds to 127.0.0.1 by default; only `POST /mcp` is served.
+   Hardening (stage 3): per-IP/token rate limits with a stricter
+   per-IP auth-failure limit, concurrency cap, body cap (256 KB,
+   declared length rejected up front), request timeouts, security
+   headers, generic 500s, and a bounded audit log recording token
+   fingerprints, never tokens. Public exposure requires the operator
    to put HTTPS in front — the process itself speaks plain HTTP on
    localhost and says so.
 8. **Input validation**: destination must be a valid Ed25519 public
@@ -89,7 +95,10 @@ an on-chain proof.
 
 ## Audit performed (18 Dec 2026, build + hardening)
 
-- **Unit + attack tests**: 28 tests, all passing (`npm test`).
+- **Unit + attack tests**: 37 tests, all passing (`npm test`;
+  stage 3 added remote-hardening attack tests, path-payment
+  reconciliation fixtures, and deterministic fuzz/property tests —
+  see `AUDIT.md`). CI runs the suite plus a secret scan on push.
   Covers limit boundaries per asset, cross-asset budget isolation,
   unconfigured/unknown asset denial, look-alike issuer rejection,
   allowlist, memo-bypass attempt, kill switch, malformed
@@ -130,8 +139,8 @@ an on-chain proof.
   (owner can still rotate signers with the owner key). Production
   hardening would split keys across machines/HSM and add on-chain
   signer rotation runbooks.
-- Reconciliation counts today's outgoing **payment** operations.
-  Path payments, offers, claimable balances, and other operation
+- Reconciliation counts today's outgoing **payment and path-payment**
+  operations. Offers, claimable balances, and other operation
   types that move funds out of the pocket are not yet counted toward
   the daily budget. A compromised agent key alone still cannot create
   those operations (threshold), and the guard never co-signs them —
@@ -140,9 +149,10 @@ an on-chain proof.
 - Owner approval does not re-check the daily limit (owner is
   sovereign by design); the approved spend is recorded and reconciled
   like any other payment afterwards.
-- Remote MCP has bearer-token auth but no rate limiting beyond the
-  payment mutex, no OAuth, and no TLS of its own — deploy behind
-  HTTPS with a long random token. ChatGPT-web connection through a
+- Remote MCP has bearer-token auth with rate/concurrency/timeout
+  hardening, but no OAuth and no TLS of its own — deploy behind
+  HTTPS with a long random token. Rate-limit windows are per-process
+  memory. ChatGPT-web connection through a
   public tunnel was not tested end-to-end; the server is proven
   locally with the official client.
 - Testnet only. No mainnet, no hosted deployment, no third-party

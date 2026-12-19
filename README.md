@@ -1,5 +1,7 @@
 # OrbitGuard
 
+[![CI](https://github.com/wadezigh96/OrbitGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/wadezigh96/OrbitGuard/actions/workflows/ci.yml)
+
 **A safe pocket wallet on Stellar — for your kid, your team, or your AI agent.**
 
 You give someone (or some*thing*) a key that can spend, but only inside
@@ -9,6 +11,16 @@ requests, and a kill switch. The rules are not just app logic — they
 are enforced by Stellar's native multisig, so the spender's key alone
 can never move money. Daily spend is reconciled from the ledger
 itself, so restarting the guard never resets today's budget.
+
+![OrbitGuard architecture](docs/architecture.svg)
+
+**Judges, start here (3 steps, no keys, no funds):**
+
+```bash
+npm install
+npm run judge   # 37 tests + read-only on-chain proof check, green/red summary
+npm run demo    # optional: replay the full story on testnet with fake funds
+```
 
 And because every AI agent speaks MCP now, OrbitGuard ships **two MCP
 servers** — stdio for local agents and authenticated Streamable HTTP
@@ -71,7 +83,8 @@ Requires Node.js >= 22.12.
 
 ```bash
 npm install
-npm test              # 28 unit + attack tests, no network needed for most
+npm test              # 37 unit, attack, fuzz and hardening tests
+npm run judge         # tests + read-only verification of the proof below
 npm run demo          # full testnet story (XLM + USDC), writes proof.json
 npm run test:mcp      # drives the stdio MCP server like a real agent
 npm run test:mcp-remote  # drives the remote HTTP MCP server with auth checks
@@ -167,7 +180,10 @@ ORBITGUARD_REMOTE_TOKEN=choose-a-long-secret npm run mcp:remote
 ```
 
 It refuses to start without `ORBITGUARD_REMOTE_TOKEN`, binds to
-localhost by default, and keeps owner tools disabled unless you also
+localhost by default, rate-limits requests and auth failures per
+IP/token, caps concurrency and body size, times out slow requests,
+sends security headers, and keeps a bounded audit log of token
+fingerprints (never tokens). It keeps owner tools disabled unless you also
 set `ORBITGUARD_OWNER_TOKEN` (do not give that one to a remote agent).
 To reach it from ChatGPT web, put HTTPS in front of it (a tunnel or
 reverse proxy) and add the public `/mcp` URL as a custom MCP server
@@ -210,10 +226,11 @@ is not included.
   spend alone). If the guard key and agent key both leak together,
   they reach the payment threshold and can drain the pocket — keep
   them apart; see [SECURITY.md](SECURITY.md).
-- Reconciliation reads today's outgoing *payments* from Horizon.
-  Path payments, offers, and other operation types that move funds
-  out of the pocket are not yet counted toward the daily budget;
-  owner-signed payments are counted (the budget is the pocket's).
+- Reconciliation reads today's outgoing payments **and path payments**
+  (strict-send and strict-receive, counted by the source asset that
+  left the pocket) from Horizon. Offers, claimable balances, and
+  other operation types are not yet counted toward the daily budget;
+  owner-signed spends are counted (the budget is the pocket's).
 - No user accounts, no hosted service, no traction claims. This is a
   working MVP built for Stellar Hacks: Full Orbit (Dec 2026).
 
@@ -230,9 +247,13 @@ src/mcp-remote.js     MCP server (Streamable HTTP, bearer auth) for remote agent
 scripts/demo-testnet.js    end-to-end testnet proof (XLM + USDC)
 scripts/mcp-check.js       stdio MCP integration test
 scripts/mcp-remote-check.js remote MCP integration test
+scripts/judge.js           one-command judge check (tests + read-only proof)
 scripts/serve.js           tiny web demo server (localhost only)
+examples/                  Claude Code, ChatGPT remote, Python agent (stdlib)
+docs/architecture.svg      architecture diagram
+AUDIT.md                   self-audit: threat model, fixes, remaining risk
 public/index.html          web demo page (live pocket, decisions, proof)
-test/                      unit + attack tests
+test/                      unit, attack, fuzz and hardening tests (37)
 ```
 
 Built with `@stellar/stellar-sdk` 17.5.0 and the official

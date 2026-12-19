@@ -1,6 +1,8 @@
 # OrbitGuard — Stellar Hacks: Full Orbit submission draft
 
-> Draft prepared locally on 18 Dec 2026. Not submitted yet.
+> Submitted 18 Dec 2026 as build 55234. Stage-3 strengthening
+> (19 Dec 2026) is in the repo; this draft mirrors it for a later
+> submission edit. Deadline: 30 Dec 2026, 03:00 WIB.
 > Deadline: 30 Dec 2026, 03:00 WIB (29 Dec 2026, 20:00 UTC).
 
 ## Project name
@@ -86,13 +88,22 @@ tool calls; `npm run test:mcp-remote` proves the HTTP server rejects
 missing/wrong bearer tokens and serves the same tools with the right
 one.
 
+## Stage 3 strengthening (19 Dec 2026)
+
+Remote MCP hardening (rate limits, auth-failure throttling, concurrency
+cap, timeouts, security headers, fingerprint audit log — attack-tested),
+path-payment reconciliation, deterministic fuzz/property tests (37 total),
+`npm run judge` one-command verification, GitHub Actions CI, examples for
+Claude Code / ChatGPT remote / Python, and a written self-audit (AUDIT.md).
+
 ## How to run (judges)
 
 Requires Node.js >= 22.12. Testnet only, fake funds, no account needed.
 
 ```bash
 npm install
-npm test                 # 28 unit + attack tests
+npm run judge            # 37 tests + read-only on-chain proof check
+npm test                 # 37 unit, attack, fuzz and hardening tests
 npm run demo             # full testnet story, prints explorer links
 npm run test:mcp         # stdio MCP integration test
 npm run test:mcp-remote  # remote MCP auth + tools test
@@ -118,8 +129,11 @@ testnet proof. No secrets ever reach the browser.
 - The guard is a co-signing service, not a smart contract: if it is
   offline, agent payments pause (the owner can always spend alone);
   guard + agent keys leaked together can drain the pocket.
-- Reconciliation counts outgoing payment operations; other operation
-  types are not yet counted toward the daily budget.
+- Reconciliation counts outgoing payment and path-payment operations;
+  offers and other operation types are not yet counted toward the
+  daily budget. Remote MCP is rate-limited and hardened but has no
+  OAuth or TLS of its own (deploy behind HTTPS). Self-audit in
+  AUDIT.md; no third-party audit.
 - No hosted service, no user accounts, and no traction claims — this
   is a working MVP built during the hackathon window, designed to be
   useful to families, small teams, and agent owners after it.

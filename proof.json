@@ -195,5 +195,10 @@
       "explorer": null,
       "error": "Pending approval has expired; ask the agent to request again."
     }
-  ]
+  ],
+  "version": "0.3.0",
+  "stage3": {
+    "date": "2026-12-19",
+    "note": "Remote MCP hardening, path-payment reconciliation, judge check, CI, audit and examples added. On-chain proof above is unchanged from the stage-2 demo run; verify it read-only with npm run judge."
+  }
 }

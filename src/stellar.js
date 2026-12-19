@@ -109,8 +109,56 @@ export async function buildBuyAsset({ pocketPublicKey, destAsset = "USDC", destA
   ]);
 }
 
+
+function registryAsset(type, code, issuer) {
+  if (type === "native") return "XLM";
+  if (code === "USDC" && issuer === ASSETS.USDC.issuer) return "USDC";
+  return null;
+}
+
+/**
+ * Convert Horizon /payments records into outgoing-spend history.
+ * Horizon represents three operation types there:
+ * - payment: amount/asset_* is what left the pocket.
+ * - path_payment_strict_send: source_amount/source_asset_* left.
+ * - path_payment_strict_receive: source_amount/source_asset_* left
+ *   (amount/asset_* is what the destination received, possibly a
+ *   different asset, so it must NOT be used for the pocket budget).
+ * Only registry assets count. Pure function: unit-tested with
+ * realistic Horizon fixtures, no network.
+ */
+export function parseHorizonPaymentRecords(records, pocketPublicKey) {
+  const entries = [];
+  for (const record of records ?? []) {
+    if (record.from !== pocketPublicKey) continue;
+    if (record.transaction_successful === false) continue;
+    let asset = null, amount = null;
+    if (record.type === "payment") {
+      asset = registryAsset(record.asset_type, record.asset_code, record.asset_issuer);
+      amount = record.amount;
+    } else if (record.type === "path_payment_strict_send" || record.type === "path_payment_strict_receive") {
+      asset = registryAsset(record.source_asset_type, record.source_asset_code, record.source_asset_issuer);
+      amount = record.source_amount;
+    } else continue;
+    if (!asset || amount === undefined || amount === null) continue;
+    entries.push({
+      id: record.id ?? null,
+      operationType: record.type,
+      asset,
+      amountStroops: parseAmount(amount).toString(),
+      at: record.created_at,
+      destination: record.to,
+      txHash: record.transaction_hash,
+      source: "onchain",
+    });
+  }
+  return entries;
+}
+
 /**
  * Reconcile today's spends from on-chain history: outgoing payments
+ * and path payments (strict-send and strict-receive, counted by the
+ * source asset/amount that actually left the pocket),
  * from the pocket, read from Horizon (fixed official testnet URL).
  * Only registry assets count; a look-alike USDC from another issuer is
  * ignored, exactly like it is ignored everywhere else. Returns history
@@ -129,24 +177,11 @@ export async function fetchPocketPayments(pocketPublicKey, { since } = {}) {
     const body = await res.json();
     const records = body?._embedded?.records ?? [];
     let reachedBefore = false;
-    for (const record of records) {
-      const at = new Date(record.created_at);
-      if (at < startOfDay) { reachedBefore = true; continue; }
-      if (record.type !== "payment" || record.from !== pocketPublicKey) continue;
-      if (record.transaction_successful === false) continue;
-      let asset = null;
-      if (record.asset_type === "native") asset = "XLM";
-      else if (record.asset_code === "USDC" && record.asset_issuer === ASSETS.USDC.issuer) asset = "USDC";
-      if (!asset) continue;
-      entries.push({
-        asset,
-        amountStroops: parseAmount(record.amount).toString(),
-        at: record.created_at,
-        destination: record.to,
-        txHash: record.transaction_hash,
-        source: "onchain",
-      });
-    }
+    const todays = records.filter((record) => {
+      if (new Date(record.created_at) < startOfDay) { reachedBefore = true; return false; }
+      return true;
+    });
+    entries.push(...parseHorizonPaymentRecords(todays, pocketPublicKey));
     if (reachedBefore || records.length === 0) break;
     url = body?._links?.next?.href ?? null;
     // Never follow a pagination link off the official Horizon host.

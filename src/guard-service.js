@@ -149,7 +149,7 @@ export class GuardService {
     } catch (err) {
       return { reconciled: false, added: 0, reason: `history lookup failed: ${err?.message ?? err}` };
     }
-    const key = (e) => `${e.txHash ?? ""}|${e.asset ?? "XLM"}|${e.amountStroops}|${e.destination ?? ""}`;
+    const key = (e) => `${e.id ?? e.txHash ?? ""}|${e.operationType ?? "payment"}|${e.asset ?? "XLM"}|${e.amountStroops}|${e.destination ?? ""}`;
     const seen = new Set(this.state.history.map(key));
     let added = 0;
     for (const entry of onChain) {

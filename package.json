@@ -18,10 +18,11 @@
     "mcp": "node src/mcp-server.js",
     "test:mcp": "node scripts/mcp-check.js",
     "mcp:remote": "node src/mcp-remote.js",
-    "test:mcp-remote": "node scripts/mcp-remote-check.js"
+    "test:mcp-remote": "node scripts/mcp-remote-check.js",
+    "judge": "node scripts/judge.js"
   },
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "devDependencies": {
     "@modelcontextprotocol/client": "2.6.0"
   }
