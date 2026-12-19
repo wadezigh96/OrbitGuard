@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Unit, attack, fuzz and remote-hardening tests
+        run: npm test
+      - name: Python example syntax (stdlib only)
+        run: python3 -m py_compile examples/python_agent.py && python3 examples/python_agent.py --dry-run
+      - name: Secret scan (Stellar secret-key pattern)
+        run: |
+          if grep -RInE 'S[A-Z2-7]{55}' --exclude-dir=node_modules --exclude-dir=.git --exclude=package-lock.json .; then
+            echo "Possible Stellar secret key found in repo" >&2
+            exit 1
+          fi
+          echo "No Stellar secret-key pattern found."
